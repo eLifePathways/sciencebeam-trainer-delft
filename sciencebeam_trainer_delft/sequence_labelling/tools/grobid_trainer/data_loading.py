@@ -88,6 +88,10 @@ def _load_data_and_labels_crf_files(
             downloaded_input_path,
             limit=limit
         )
+        LOGGER.info(
+            'loaded %d sequences, %d rows from: %s',
+            len(x), sum(len(sequence) for sequence in x), input_path
+        )
         loaded_input_data_list.append(LoadedInputData(
             input_path=input_path, x=x, y=y, features=f
         ))

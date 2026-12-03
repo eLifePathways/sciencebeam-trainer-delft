@@ -339,6 +339,31 @@ class TestGrobidTrainerUtils:
                 [call(INPUT_PATH_1, limit=123), call(INPUT_PATH_2, limit=123)]
             )
 
+        def test_should_log_the_sequences_and_rows_of_each_input(
+                self,
+                load_data_and_labels_crf_file_mock: MagicMock,
+                download_manager_mock: MagicMock,
+                caplog: pytest.LogCaptureFixture):
+            load_data_and_labels_crf_file_mock.side_effect = [
+                (
+                    np.array([['x1', 'x2'], ['x3', 'x4']]),
+                    np.array([['y1', 'y2'], ['y3', 'y4']]),
+                    np.array([[['f1'], ['f2']], [['f3'], ['f4']]])
+                ),
+                (
+                    np.array([['x5', 'x6', 'x7']]),
+                    np.array([['y5', 'y6', 'y7']]),
+                    np.array([[['f5'], ['f6'], ['f7']]])
+                )
+            ]
+            with caplog.at_level(logging.INFO, logger=data_loading_module.__name__):
+                load_data_and_labels(
+                    input_paths=[INPUT_PATH_1, INPUT_PATH_2],
+                    download_manager=download_manager_mock
+                )
+            assert f'loaded 2 sequences, 4 rows from: {INPUT_PATH_1}' in caplog.messages
+            assert f'loaded 1 sequences, 3 rows from: {INPUT_PATH_2}' in caplog.messages
+
         def test_should_shuffle_single_source_input_data(
                 self,
                 load_data_and_labels_crf_file_mock: MagicMock,
